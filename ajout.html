@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Accords Papa</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;margin:0;padding:32px 20px;color:#2a1218;background:#fff}h1{color:#5a1224;font-size:24px}a{color:#5a1224;font-weight:600}</style></head>
+<body><h1>Accords Papa</h1><p id="m">Ajout des morceaux…</p>
+<script>
+// Les morceaux sont dans la partie du lien après « # » : elle reste sur le téléphone et n’est jamais envoyée au site.
+(async()=>{try{
+ const b=Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+ if(!/titre\s*:/i.test(t))throw 0;
+ localStorage['accords-ajout']=JSON.stringify(t);
+ if(window.caches&&navigator.onLine)for(const k of await caches.keys())if(k.startsWith('accords-')){const c=await caches.open(k);await c.delete('./');await c.delete('index.html')}
+ location.replace('./');
+}catch(e){document.getElementById('m').innerHTML='Ce lien est incomplet. Demandez qu’on vous le renvoie en entier.<br><br><a href="./">Ouvrir l’application</a>'}})();
+</script></body></html>
