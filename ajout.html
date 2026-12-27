@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Accords Papa</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;margin:0;padding:32px 20px;color:#2a1218;background:#fff}h1{color:#5a1224;font-size:24px}a{color:#5a1224;font-weight:600}</style></head>
-<body><h1>Accords Papa</h1><p id="m">Ajout des morceaux…</p>
+<body><h1>Accords Papa</h1><p id="m">Un instant…</p>
 <script>
-// Les morceaux sont dans la partie du lien après « # » : elle reste sur le téléphone et n’est jamais envoyée au site.
+// Les morceaux (g) et l’accès à la lecture des photos (p) sont dans la partie du lien après « # » : elle n’est jamais envoyée au site.
 (async()=>{try{
- const b=Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
- const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
- if(!/titre\s*:/i.test(t))throw 0;
- localStorage['accords-ajout']=JSON.stringify(t);
+ const H=location.hash.slice(1),Q=H.includes('=')?new URLSearchParams(H):new Map([['g',H]]),g=Q.get('g'),p=Q.get('p');if(!g&&!p)throw 0;
+ if(g){const b=Uint8Array.from(atob(g.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  if(!/titre\s*:/i.test(t))throw 0;localStorage['accords-ajout']=JSON.stringify(t)}
+ if(p){const m=p.match(/^(AKfy[\w-]{20,120})\.([0-9a-f]{48})$/);if(!m)throw 0;localStorage['accords-photo']=JSON.stringify({u:'https://script.google.com/macros/s/'+m[1]+'/exec',k:m[2]});localStorage['accords-onglet']='"g"'}
  if(window.caches&&navigator.onLine)for(const k of await caches.keys())if(k.startsWith('accords-')){const c=await caches.open(k);await c.delete('./');await c.delete('index.html')}
  location.replace('./');
 }catch(e){document.getElementById('m').innerHTML='Ce lien est incomplet. Demandez qu’on vous le renvoie en entier.<br><br><a href="./">Ouvrir l’application</a>'}})();
